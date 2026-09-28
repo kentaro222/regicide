@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Regicide Single Player</title>
-  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-color: #000000;
@@ -13,14 +12,17 @@
       --card-h: 72px;
       --border-color: #444444;
       --accent-color: #ffd700;
+      --ui-font: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
     }
+
+    * { box-sizing: border-box; }
     
     body {
       background-color: var(--bg-color);
       color: var(--text-color);
-      font-family: 'DotGothic16', monospace;
+      font-family: var(--ui-font);
       margin: 0;
-      padding: 10px;
+      padding: 8px 10px calc(12px + env(safe-area-inset-bottom));
       display: flex;
       justify-content: center;
     }
@@ -30,35 +32,41 @@
       max-width: 600px;
       display: flex;
       flex-direction: column;
-      gap: 15px;
+      gap: 10px;
     }
+    main { display: grid; gap: 8px; }
+    footer { display: flex; flex-direction: column; gap: 4px; }
 
     header {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
       align-items: center;
       border-bottom: 2px solid var(--border-color);
-      padding-bottom: 10px;
+      padding-bottom: 6px;
     }
     .title-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
     h1 {
       margin: 0;
-      font-size: 24px;
+      font-size: 22px;
       color: var(--accent-color);
-      text-shadow: 2px 2px 0 #222;
-      letter-spacing: 2px;
+      letter-spacing: 0.08em;
+      line-height: 1.15;
+      white-space: nowrap;
     }
     
     .guide-icon {
       display: flex;
       justify-content: center;
       align-items: center;
-      width: 22px;
-      height: 22px;
+      width: 28px;
+      height: 28px;
+      flex: none;
       border-radius: 50%;
       border: 2px solid #666;
       color: #666;
@@ -73,9 +81,17 @@
     }
     
     .status-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 12px;
       font-size: 14px;
-      text-align: right;
-      line-height: 1.4;
+      color: #bfc1c7;
+      line-height: 1.35;
+    }
+    .status-item { white-space: nowrap; }
+    .status-info strong {
+      color: var(--text-color);
+      font-variant-numeric: tabular-nums;
     }
 
     #boss-area {
@@ -83,13 +99,14 @@
       background-color: #0a0a0a;
       border: 2px solid var(--border-color);
       border-radius: 8px;
-      padding: 15px;
-      gap: 20px;
+      padding: 10px;
+      gap: 12px;
       align-items: center;
     }
     #boss-card-container {
       width: calc(var(--card-w) * 1.5);
       height: calc(var(--card-h) * 1.5);
+      flex: none;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -101,15 +118,30 @@
     }
     #boss-status {
       flex: 1;
+      min-width: 0;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .boss-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .boss-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 10px;
+      font-variant-numeric: tabular-nums;
     }
     .hp-bar {
       width: 100%;
-      height: 16px;
+      height: 12px;
       background-color: #222;
       border: 2px solid #555;
       border-radius: 8px;
       overflow: hidden;
-      margin: 5px 0;
+      margin: 5px 0 4px;
     }
     .hp-fill {
       height: 100%;
@@ -118,30 +150,63 @@
       transition: width 0.3s ease;
     }
 
+    #log-panel {
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: #101012;
+      overflow: hidden;
+    }
+    #log-toggle {
+      display: flex;
+      width: 100%;
+      min-height: 42px;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+      color: var(--text-color);
+      text-align: left;
+      font-size: 15px;
+    }
+    #log-latest {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    #log-toggle-label { flex: none; color: var(--accent-color); font-size: 14px; }
     #log-area {
-      height: 120px;
-      background-color: #000;
-      border: 2px inset var(--border-color);
-      padding: 10px;
-      font-size: 14px;
+      max-height: 150px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border-color);
+      font-size: 15px;
+      line-height: 1.4;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
+    #log-area[hidden] { display: none; }
 
     #action-area {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 5px 0;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 4px;
     }
     #selection-info {
-      font-size: 14px;
-      color: #aaa;
+      min-height: 22px;
+      font-size: 16px;
+      line-height: 1.35;
+      color: #e1e1e1;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
     }
     button {
-      font-family: 'DotGothic16', monospace;
+      font-family: var(--ui-font);
       background-color: #222;
       color: white;
       border: 2px solid #888;
@@ -163,27 +228,70 @@
       transform: translate(2px, 2px);
       box-shadow: none;
     }
+    #btn-action {
+      width: 100%;
+      min-height: 48px;
+      font-weight: 700;
+    }
+    #btn-reset {
+      min-width: 72px;
+      min-height: 44px;
+      margin-left: auto;
+      padding: 8px 10px;
+      border-color: #555;
+      background: #151515;
+      color: #ddd;
+      box-shadow: none;
+      font-size: 14px;
+      flex: none;
+    }
 
     .area-label {
       font-size: 14px;
-      color: #888;
-      margin-top: 10px;
-      text-align: center;
-      letter-spacing: 2px;
+      color: #b5b5b5;
+      margin-top: 2px;
+      letter-spacing: 0.08em;
     }
     
     #tavern-area, #hand-area {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
-      padding-top: 5px;
+      gap: 12px 8px;
+      padding-top: 4px;
     }
     #tavern-area {
-      min-height: 80px;
+      min-height: 44px;
     }
     #hand-area {
-      min-height: 100px;
+      min-height: 76px;
+    }
+
+    .jester-token {
+      min-width: 108px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 2px solid #b28cff;
+      border-radius: 4px;
+      color: #e0d2ff;
+      background: #222;
+      text-align: center;
+      font: 700 15px var(--ui-font);
+    }
+    .jester-token:not(:disabled):hover {
+      border-color: var(--accent-color);
+    }
+    .jester-token:disabled {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+    .jester-token.used {
+      color: #666;
+      border-color: #333;
+      background: #111;
+      text-decoration: line-through;
     }
 
     .card {
@@ -195,19 +303,20 @@
       display: inline-flex;
       justify-content: center;
       align-items: center;
-      font-family: monospace;
-      font-size: 18px;
+      font-family: var(--ui-font);
+      font-size: 19px;
       font-weight: bold;
       color: #fff;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.1s, box-shadow 0.1s;
+      transition: transform 0.1s, box-shadow 0.1s, border-color 0.1s;
       position: relative;
+      touch-action: manipulation;
     }
     .card.red { color: #ff5555; }
     .card.selected {
-      transform: translateY(-15px);
-      box-shadow: 0 4px 8px rgba(0,0,0,0.8);
+      transform: translateY(-4px);
+      box-shadow: 0 0 0 2px rgba(255,215,0,0.65), 0 4px 8px rgba(0,0,0,0.8);
       border-color: var(--accent-color);
     }
     
@@ -231,6 +340,12 @@
               drop-shadow(-2px 0px 0px var(--accent-color));
     }
 
+    @media (max-width: 360px) {
+      #game-container { gap: 8px; }
+      #boss-area { gap: 8px; padding: 8px; }
+      .boss-title { font-size: 16px; }
+    }
+
     @keyframes defeat-shake {
       0%   { transform: scale(1.5) translate(0, 0) rotate(0deg); filter: drop-shadow(0 0 5px red); opacity: 1; }
       20%  { transform: scale(1.5) translate(-8px, 4px) rotate(-5deg); filter: drop-shadow(0 0 10px red); }
@@ -251,11 +366,12 @@
     <div class="title-group">
       <h1>REGICIDE</h1>
       <a href="regicide_guide.html" target="_blank" class="guide-icon" title="プレイングガイド（遊び方）">?</a>
+      <button id="btn-reset" type="button">リセット</button>
     </div>
     <div class="status-info">
-      山札: <span id="deck-count">0</span> | 捨て札: <span id="discard-count">0</span><br>
-      敵残り: <span id="enemy-count">12</span>/12<br>
-      敵接近中: <span id="approaching-enemies"></span>
+      <span class="status-item">山札 <strong id="deck-count">0</strong> · 捨て札 <strong id="discard-count">0</strong></span>
+      <span class="status-item">敵残り <strong id="enemy-count">12</strong>/12</span>
+      <span class="status-item">接近中 <span id="approaching-enemies"></span></span>
     </div>
   </header>
 
@@ -263,30 +379,38 @@
     <div id="boss-area">
       <div id="boss-card-container"></div>
       <div id="boss-status">
-        <div style="font-size:18px; font-weight:bold; margin-bottom:5px;">
+        <div class="boss-title">
           Boss: <span id="boss-name"></span>
         </div>
         <div class="hp-bar"><div id="hp-fill" class="hp-fill"></div></div>
-        <div>HP: <span id="boss-hp">0</span> / <span id="boss-max-hp">0</span></div>
-        <div>ATK: <span id="boss-atk" style="color:#ff6b6b; font-weight:bold;">0</span></div>
-        <div>耐性: <span id="boss-immunity"></span></div>
+        <div class="boss-stats">
+          <span>HP <span id="boss-hp">0</span>/<span id="boss-max-hp">0</span></span>
+          <span>ATK <strong id="boss-atk" style="color:#ff6b6b;">0</strong></span>
+          <span>耐性 <span id="boss-immunity"></span></span>
+        </div>
       </div>
     </div>
 
-    <div id="log-area"></div>
+    <div id="log-panel">
+      <button id="log-toggle" type="button" aria-expanded="false" aria-controls="log-area">
+        <span id="log-latest" aria-live="polite"></span>
+        <span id="log-toggle-label">履歴を見る ▾</span>
+      </button>
+      <div id="log-area" hidden></div>
+    </div>
   </main>
 
   <footer>
-    <div id="action-area">
-      <div id="selection-info">カードを選択してください</div>
-      <button id="btn-action">プレイ</button>
-    </div>
-    
     <div class="area-label">HAND (手札)</div>
     <div id="hand-area"></div>
 
-    <div class="area-label">TAVERN (酒場)</div>
+    <div class="area-label">JESTERS (ジョーカー)</div>
     <div id="tavern-area"></div>
+
+    <div id="action-area">
+      <div id="selection-info">カードを選択してください</div>
+      <button id="btn-action" type="button">プレイ</button>
+    </div>
   </footer>
 </div>
 
@@ -302,7 +426,7 @@
   const SUIT_COLORS = ['#ff5555', '#ffb84d', '#55aaff', '#55ff55']; 
   const RANK_STR = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
   const BOSS_NAMES = { 11: 'プリンス', 12: 'クイーン', 13: 'キング' };
-  const SAVE_KEY = 'regicide_save_data';
+  const SAVE_KEY = 'regicide_save_data_v1_2';
 
   class Card {
     constructor(suit, value, isJoker = false) {
@@ -316,13 +440,13 @@
   let enemyDeck = [];
   let discardPile = [];
   let hand = [];
-  let tavernJokers = []; 
+let jesterUsesRemaining = 2;
   let boss = null;
   let phase = 'PLAY'; 
   let messageLog = [];
   
   let selectedIndices = [];
-  let selectedJokerIndex = -1; 
+  let gameSessionId = 0;
 
   // --- Utility Functions ---
   function shuffle(array) {
@@ -362,6 +486,11 @@
     div.innerText = msg;
     el.appendChild(div);
     el.scrollTop = el.scrollHeight;
+    updateLatestLog();
+  }
+
+  function updateLatestLog() {
+    document.getElementById('log-latest').innerText = messageLog[messageLog.length - 1] || '';
   }
 
   function renderLogFull() {
@@ -373,6 +502,7 @@
       el.appendChild(div);
     });
     el.scrollTop = el.scrollHeight;
+    updateLatestLog();
   }
 
   // --- Local Storage Data Management ---
@@ -384,7 +514,7 @@
       enemyDeck,
       discardPile,
       hand,
-      tavernJokers,
+      jesterUsesRemaining,
       boss,
       phase,
       messageLog
@@ -404,7 +534,8 @@
         enemyDeck = state.enemyDeck.map(reviveCard);
         discardPile = state.discardPile.map(reviveCard);
         hand = state.hand.map(reviveCard);
-        tavernJokers = (state.tavernJokers || []).map(reviveCard);
+        jesterUsesRemaining = Number.isInteger(state.jesterUsesRemaining)
+          ? Math.max(0, Math.min(2, state.jesterUsesRemaining)) : 2;
         
         if (state.boss) {
           boss = state.boss;
@@ -416,7 +547,6 @@
         phase = state.phase;
         messageLog = state.messageLog || [];
         selectedIndices = [];
-        selectedJokerIndex = -1;
 
         messageLog.push("---- 中断データから再開しました ----");
         renderLogFull();
@@ -432,8 +562,12 @@
 
   // --- Game Setup ---
   function initGame() {
+    gameSessionId++;
     messageLog = [];
     document.getElementById('log-area').innerHTML = '';
+    document.getElementById('log-area').hidden = true;
+    document.getElementById('log-toggle').setAttribute('aria-expanded', 'false');
+    document.getElementById('log-toggle-label').innerText = '履歴を見る ▾';
     
     playerDeck = [];
     for(let s = 0; s < 4; s++) {
@@ -443,7 +577,7 @@
     }
     shuffle(playerDeck);
 
-    tavernJokers = [new Card(-1, 0, true), new Card(-1, 0, true)];
+    jesterUsesRemaining = 2;
 
     enemyDeck = [];
     ['J', 'Q', 'K'].forEach((rank, idx) => {
@@ -459,7 +593,6 @@
     hand = [];
     phase = 'PLAY';
     selectedIndices = [];
-    selectedJokerIndex = -1;
 
     log("ゲームスタート！レジサイドへようこそ。");
     drawCards(8); 
@@ -543,13 +676,13 @@
   function checkGameOver() {
     if (phase === 'DISCARD') {
       let maxDef = hand.reduce((sum, c) => sum + getCardValue(c), 0);
-      if (maxDef < boss.currentAttack) {
+      if (maxDef < boss.currentAttack && jesterUsesRemaining === 0) {
         log(`手札の合計値(${maxDef})が王族の攻撃力に満たない...`);
         log("GAME OVER...");
         phase = 'GAME_OVER';
       }
     } else if (phase === 'PLAY') {
-      if (hand.length === 0 && tavernJokers.length === 0) {
+      if (hand.length === 0 && jesterUsesRemaining === 0) {
         log(`手札が0枚だ...反撃する手段がない！`);
         log("GAME OVER...");
         phase = 'GAME_OVER';
@@ -558,21 +691,6 @@
   }
 
   function playCards(cards) {
-    if (cards.some(c => c.isJoker)) {
-      const playedJoker = tavernJokers.splice(selectedJokerIndex, 1)[0];
-      discardPile.push(playedJoker);
-
-      log("JOKER！王族の耐性が無効化され、攻撃をスキップした！");
-      boss.immunityCancelled = true;
-      let drawn = drawCards(8 - hand.length);
-      if(drawn > 0) log(`手札を ${drawn} 枚補充した。`);
-      
-      checkGameOver();
-      updateUI();
-      saveGame();
-      return; 
-    }
-
     hand = hand.filter(c => !cards.includes(c));
 
     let sumVal = cards.reduce((sum, c) => sum + getCardValue(c), 0);
@@ -609,7 +727,9 @@
       const bossDom = document.querySelector('#boss-card-container .card');
       if (bossDom) bossDom.classList.add('defeat-anim');
 
+      const sessionId = gameSessionId;
       setTimeout(() => {
+        if (sessionId !== gameSessionId) return;
         if (boss.currentHp === 0) {
           log(`✨ぴったり撃破！ [${getBossName(boss.suit, boss.card.value)}] が山札の一番上に加わった！`);
           playerDeck.unshift(boss.card); 
@@ -655,6 +775,28 @@
     saveGame();
   }
 
+  function useJester() {
+    if ((phase !== 'PLAY' && phase !== 'DISCARD') || jesterUsesRemaining <= 0) return;
+
+    const useWindow = phase;
+    const discardedCount = hand.length;
+    discardPile.push(...hand);
+    hand = [];
+    jesterUsesRemaining--;
+    const drawn = drawCards(8);
+    log(`ジョーカーを使用！手札 ${discardedCount} 枚を捨て、${drawn} 枚補充した。(残り ${jesterUsesRemaining} 回)`);
+
+    selectedIndices = [];
+    if (useWindow === 'DISCARD') {
+      phase = 'DISCARD';
+    } else {
+      phase = 'PLAY';
+    }
+    checkGameOver();
+    updateUI();
+    saveGame();
+  }
+
   // --- Rendering & UI ---
   function createCardDOM(card, index, isTavern = false) {
     const div = document.createElement('div');
@@ -680,18 +822,7 @@
     div.onclick = () => {
       if (phase !== 'PLAY' && phase !== 'DISCARD') return;
       
-      if (isTavern) {
-        if (phase === 'DISCARD') return;
-
-        if (selectedJokerIndex === index) {
-          selectedJokerIndex = -1;
-        } else {
-          selectedJokerIndex = index;
-          selectedIndices = []; 
-        }
-      } else {
-        selectedJokerIndex = -1; 
-
+      if (!isTavern) {
         const pos = selectedIndices.indexOf(index);
         if (pos >= 0) selectedIndices.splice(pos, 1);
         else selectedIndices.push(index);
@@ -699,9 +830,7 @@
       updateUI();
     };
 
-    if (isTavern && selectedJokerIndex === index) {
-      div.classList.add('selected');
-    } else if (!isTavern && selectedIndices.includes(index)) {
+    if (!isTavern && selectedIndices.includes(index)) {
       div.classList.add('selected');
     }
 
@@ -761,9 +890,19 @@
 
     const tavernContainer = document.getElementById('tavern-area');
     tavernContainer.innerHTML = '';
-    tavernJokers.forEach((card, idx) => {
-      tavernContainer.appendChild(createCardDOM(card, idx, true));
-    });
+    for (let idx = 0; idx < 2; idx++) {
+      const token = document.createElement('button');
+      const isUsed = idx >= jesterUsesRemaining;
+      const canUse = !isUsed && (phase === 'PLAY' || phase === 'DISCARD');
+      token.type = 'button';
+      token.className = `jester-token${isUsed ? ' used' : ''}`;
+      token.innerText = isUsed ? '使用済み' : 'JOKER';
+      token.disabled = !canUse;
+      token.title = canUse ? 'タップしてジョーカーを使う' : '';
+      token.setAttribute('aria-label', isUsed ? '使用済みのジョーカー' : 'ジョーカーを使う');
+      if (canUse) token.onclick = useJester;
+      tavernContainer.appendChild(token);
+    }
 
     const handContainer = document.getElementById('hand-area');
     handContainer.innerHTML = '';
@@ -775,11 +914,7 @@
     const info = document.getElementById('selection-info');
     
     let selectedCards = [];
-    if (selectedJokerIndex !== -1) {
-      selectedCards = [tavernJokers[selectedJokerIndex]];
-    } else {
-      selectedCards = selectedIndices.map(i => hand[i]).filter(c => c !== undefined);
-    }
+    selectedCards = selectedIndices.map(i => hand[i]).filter(c => c !== undefined);
 
     let sumVal = selectedCards.reduce((sum, c) => sum + getCardValue(c), 0);
 
@@ -790,29 +925,28 @@
       btn.onclick = null;
     } else if (phase === 'PLAY') {
       let effects = [];
-      if (selectedCards.some(c => c.isJoker)) effects.push("耐性無効化,手札補充,攻撃スキップ");
-      else {
-        if (selectedCards.some(c => c.suit === SUIT.H)) effects.push("♥回復");
-        if (selectedCards.some(c => c.suit === SUIT.D)) effects.push("♦ドロー");
-        if (selectedCards.some(c => c.suit === SUIT.C)) effects.push("♣2倍撃");
-        if (selectedCards.some(c => c.suit === SUIT.S)) effects.push("♠防御");
-      }
-      
-      info.innerText = selectedCards.length > 0 ? 
-        `合計ダメージ: ${sumVal} | 効果: ${effects.join(', ') || 'なし'}` : '攻撃に使用するカードを選択';
+      if (selectedCards.some(c => c.suit === SUIT.H) && !isImmune(SUIT.H)) effects.push('♥回復');
+      if (selectedCards.some(c => c.suit === SUIT.D) && !isImmune(SUIT.D)) effects.push('♦ドロー');
+      if (selectedCards.some(c => c.suit === SUIT.C) && !isImmune(SUIT.C)) effects.push('♣2倍撃');
+      if (selectedCards.some(c => c.suit === SUIT.S) && !isImmune(SUIT.S)) effects.push('♠防御');
+
+      const valid = isValidPlay(selectedCards);
+      const actualDamage = effects.includes('♣2倍撃') ? sumVal * 2 : sumVal;
+      info.innerText = selectedCards.length === 0 ? '攻撃するカードを選択' :
+        valid ? `予想ダメージ ${actualDamage} / 敵HP ${Math.max(0, boss.currentHp)}\n効果: ${effects.join('・') || 'なし'}` :
+        'この組み合わせでは攻撃できません';
       
       btn.innerText = 'カードで攻撃';
-      btn.disabled = !isValidPlay(selectedCards);
+      btn.disabled = !valid;
       
       btn.onclick = () => {
         const targetCards = [...selectedCards];
         selectedIndices = [];
-        selectedJokerIndex = -1;
         playCards(targetCards);
       };
     } else if (phase === 'DISCARD') {
       info.innerText = selectedCards.length > 0 ? 
-        `防御合計: ${sumVal} / ${boss.currentAttack} 必要` : `カードを捨てて防御しろ (${boss.currentAttack} ダメージ)`;
+        `防御 ${sumVal} / 必要 ${boss.currentAttack}` : `必要な防御 ${boss.currentAttack}\n捨てるカードを選択`;
       
       btn.innerText = 'カードで防御';
       btn.disabled = sumVal < boss.currentAttack || selectedCards.length === 0;
@@ -820,7 +954,6 @@
       btn.onclick = () => {
         const targetCards = [...selectedCards];
         selectedIndices = [];
-        selectedJokerIndex = -1;
         discardCards(targetCards);
       };
     } else if (phase === 'GAME_OVER' || phase === 'GAME_CLEAR') {
@@ -834,6 +967,21 @@
     }
   }
 
+  document.getElementById('log-toggle').onclick = () => {
+    const el = document.getElementById('log-area');
+    el.hidden = !el.hidden;
+    document.getElementById('log-toggle').setAttribute('aria-expanded', String(!el.hidden));
+    document.getElementById('log-toggle-label').innerText = el.hidden ? '履歴を見る ▾' : '履歴を閉じる ▴';
+    if (!el.hidden) el.scrollTop = el.scrollHeight;
+  };
+
+  document.getElementById('btn-reset').onclick = () => {
+    if (!window.confirm('現在の進行状況を破棄して、最初から始めますか？')) return;
+    localStorage.removeItem(SAVE_KEY);
+    initGame();
+  };
+
+  localStorage.removeItem('regicide_save_data');
   if (!loadGame()) {
     initGame();
   }
