@@ -261,37 +261,11 @@
       padding-top: 4px;
     }
     #tavern-area {
-      min-height: 44px;
+      min-height: var(--card-h);
+      padding-top: 0;
     }
     #hand-area {
       min-height: 76px;
-    }
-
-    .jester-token {
-      min-width: 108px;
-      min-height: 44px;
-      padding: 8px 12px;
-      border: 2px solid #b28cff;
-      border-radius: 4px;
-      color: #e0d2ff;
-      background: #222;
-      text-align: center;
-      font: 700 15px var(--ui-font);
-    }
-    .jester-token:not(:disabled):hover {
-      border-color: var(--accent-color);
-    }
-    .jester-token:disabled {
-      opacity: 0.5;
-      cursor: default;
-      box-shadow: none;
-      transform: none;
-    }
-    .jester-token.used {
-      color: #666;
-      border-color: #333;
-      background: #111;
-      text-decoration: line-through;
     }
 
     .card {
@@ -338,6 +312,29 @@
               drop-shadow(0px 2px 0px var(--accent-color)) 
               drop-shadow(2px 0px 0px var(--accent-color)) 
               drop-shadow(-2px 0px 0px var(--accent-color));
+    }
+    .jester-card { padding: 0; flex: none; }
+    .jester-card:not(:disabled):hover,
+    .jester-card:focus-visible {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 2px;
+    }
+    .jester-card:disabled {
+      transform: none;
+      box-shadow: none;
+      cursor: default;
+    }
+    .jester-card.used::after {
+      content: '使用済み';
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.76);
+      color: #ddd;
+      font-size: 12px;
+      font-weight: 700;
     }
 
     @media (max-width: 360px) {
@@ -404,8 +401,7 @@
     <div class="area-label">HAND (手札)</div>
     <div id="hand-area"></div>
 
-    <div class="area-label">JESTERS (ジョーカー)</div>
-    <div id="tavern-area"></div>
+    <div id="tavern-area" aria-label="ジョーカー"></div>
 
     <div id="action-area">
       <div id="selection-info">カードを選択してください</div>
@@ -895,8 +891,9 @@ let jesterUsesRemaining = 2;
       const isUsed = idx >= jesterUsesRemaining;
       const canUse = !isUsed && (phase === 'PLAY' || phase === 'DISCARD');
       token.type = 'button';
-      token.className = `jester-token${isUsed ? ' used' : ''}`;
-      token.innerText = isUsed ? '使用済み' : 'JOKER';
+      token.className = `card jester-card${isUsed ? ' used' : ''}`;
+      token.style.backgroundPosition = '-3120px 0px';
+      token.innerHTML = '<span class="fallback-text">JOKER</span>';
       token.disabled = !canUse;
       token.title = canUse ? 'タップしてジョーカーを使う' : '';
       token.setAttribute('aria-label', isUsed ? '使用済みのジョーカー' : 'ジョーカーを使う');
