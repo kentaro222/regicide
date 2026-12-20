@@ -31,7 +31,7 @@ main{background:#131214;border:var(--thin);box-shadow:0 15px 42px #0009}
 .caption,#hint,.legend,small{font-size:13px;color:#c4bfbd}
 #hand{display:flex;justify-content:center;align-items:flex-start;gap:12px 10px;flex-wrap:wrap}
 .card{appearance:none;flex:none;width:calc(12.5% - 8.75px);aspect-ratio:.76;min-width:0;container-type:inline-size;padding:0;position:relative;border-radius:6px;overflow:hidden;background:linear-gradient(125deg,#fffdf6,#ece8e0 65%,#d3ccc4);box-shadow:0 3px #908983,inset 0 0 0 3px #eeeae2,inset 0 0 0 4px #b8b2aa;color:var(--ink)!important;transition:transform .15s}
-.card b{position:absolute;top:5%;left:9%;font:700 24cqw Georgia,serif;letter-spacing:-1px}
+.card b{position:absolute;top:5%;left:9%;font:700 24cqw Georgia,serif;letter-spacing:0;white-space:nowrap}
 .card .sprite{position:absolute;width:76%;left:12%;top:27%;mix-blend-mode:multiply}
 .card.on{transform:translateY(-7px);box-shadow:0 0 0 3px #ec293a,0 1px 15px #f10027aa}
 .card[aria-disabled=true]{opacity:.5}
